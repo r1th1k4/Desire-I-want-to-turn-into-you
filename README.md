@@ -8,11 +8,20 @@ Everything lives in one file: `index.html`. Open it in a browser to run it.
 
 Desires are saved only in the visitor's own browser (localStorage). Nothing is sent to a server, so no one else, including the site owner, can see them. Clearing browser data or switching devices starts fresh.
 
+### Save to a folder (Chrome or Edge on a computer)
+
+"save to a folder" under the lotus lets you pick a folder once (an Obsidian vault works well). From then on:
+- `desires/YYYY-MM-DD.md`: every desire from that day, with the time, linked to the lotus it was sealed in
+- `lotuses/YYYY-MM-DD name.md`: one file per sealed lotus with tags, note, hindsight notes and its desires
+
+Safari and phones don't let web pages write to folders, so the button doesn't show there. Inside the Claude viewer the browser may block it; open the page on its own (or from your computer) instead.
+
 Saved keys:
 - `desire-journal-v1`: desires in the current lotus
 - `desire-lake-v1`: sealed lotuses
 - `desire-tags-v1`: theme tags and their colors
 - `desire-draft-v1`: half-typed desire and unfinished sealing window
+- IndexedDB `desire-folder`: the chosen folder, so it reconnects next time
 
 ## Picking it back up
 
