@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>desire</title>
+<style>
+/* VOICE: quiet, private, devotional
+   IDEA: a journal you feed; every desire opens the lotus a little more; sealed lotuses rest on a lake
+   PICTURE: a drawn lotus on dark water, closed bud to full bloom, petal by petal
+   COLOUR and TYPE: black, white, pale lotus pink; Helvetica
+   LAYOUT: small title and two tabs at the top, one line to type into, the lotus, a quiet footer */
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff}
+body{font:15px/1.4 "Helvetica Neue",Helvetica,Arial,sans-serif;display:flex;flex-direction:column;height:100dvh}
+header{padding:20px 24px;font-size:13px;display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+nav{display:flex;gap:18px}
+nav button{background:none;border:0;color:#777;font:13px "Helvetica Neue",Helvetica,Arial,sans-serif;cursor:pointer;padding:6px 0}
+nav button[aria-current=page]{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.view{flex:1;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2dvh;padding:0 20px;min-height:0}
+.view.on{display:flex}
+form{width:min(84vw,420px)}
+#desire{width:100%;background:transparent;border:0;border-bottom:1px solid #444;color:#fff;font:16px "Helvetica Neue",Helvetica,Arial,sans-serif;text-align:center;padding:10px 4px;outline:none;border-radius:0}
+#desire::placeholder{color:#666}
+#desire:focus{border-bottom-color:#bbb}
+.stage{position:relative;width:min(88vw,62dvh);aspect-ratio:340/300;transition:opacity .5s}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.foot{display:flex;gap:22px;justify-content:center;min-height:44px}
+button.link{background:none;border:0;color:#888;font:13px "Helvetica Neue",Helvetica,Arial,sans-serif;cursor:pointer;padding:10px 2px;text-decoration:underline;text-underline-offset:3px}
+button.link:hover{color:#fff}
+button:focus-visible{outline:1px solid #fff;outline-offset:4px}#desire:focus-visible{outline:none}
+.drop{position:fixed;left:0;top:0;pointer-events:none;color:#fff;font:16px "Helvetica Neue",Helvetica,Arial,sans-serif;white-space:nowrap;z-index:5}
+/* the lake */
+#lakeView{justify-content:center;padding:0 16px 3dvh}
+.lakeWrap{position:relative;width:min(100%,1000px,(100dvh - 190px)*1.6);aspect-ratio:1000/620}
+.lakeWrap>svg{position:absolute;inset:0;width:100%;height:100%}
+.lakeIn{position:absolute;inset:0}
+.pond{position:absolute;background:none;border:0;color:#9aa;cursor:pointer;padding:0;font:11px "Helvetica Neue",Helvetica,Arial,sans-serif;text-align:center;transform:translate(-50%,-62%);transition:opacity .35s,filter .2s}
+.pond svg{width:100%;height:auto;display:block;overflow:visible}
+.pond .cap{white-space:nowrap;margin-top:-4px;text-shadow:0 0 6px #000}
+.pond:hover{color:#fff}.pond:hover svg{filter:brightness(1.15)}
+.pond.dim{opacity:.18}
+.lakeEmpty{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#5f7480;font-size:13px;margin:0}
+/* sheets */
+.sheet{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:#060606;border-left:1px solid #1a1a1a;display:flex;flex-direction:column;z-index:10;
+  transform:translateX(100%);visibility:hidden;transition:transform .42s cubic-bezier(.2,.8,.2,1),visibility 0s .42s;box-shadow:-20px 0 40px rgba(0,0,0,.5)}
+.sheet.on{transform:none;visibility:visible;transition:transform .42s cubic-bezier(.2,.8,.2,1)}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .4s;z-index:9}
+.scrim.on{opacity:1;pointer-events:auto}
+.view{transition:padding .42s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:900px){body.panel .view{padding-right:460px}.scrim{background:transparent}}
+@media(max-width:640px){.sheet{top:auto;left:0;width:100%;height:82dvh;border-left:0;border-top:1px solid #1f1f1f;border-radius:16px 16px 0 0;transform:translateY(100%);box-shadow:0 -20px 40px rgba(0,0,0,.6)}}
+.pond.active svg{filter:drop-shadow(0 0 12px rgba(255,220,230,.55))}
+@media(prefers-reduced-motion:reduce){.sheet,.sheet.on,.scrim,.view{transition:none}}
+.sheet .top{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 12px 24px;font-size:13px}
+.sheet .body{flex:1;overflow-y:auto;padding:8px 24px 40px;max-width:640px;width:100%;margin:0 auto}
+.meta{font-size:13px;color:#aaa;line-height:1.7;margin-bottom:18px}
+.meta b{color:#fff;font-weight:400}
+.sheet ul{list-style:none;margin:0;padding:0}
+.sheet li{padding:14px 0;border-bottom:1px solid #1e1e1e}
+.sheet .t{font-size:16px;overflow-wrap:anywhere}
+.sheet .d{font-size:12px;color:#666;margin-top:4px}
+.sheet .empty{color:#666;border:0}
+.sheet .bottom{text-align:center;padding:0 0 22px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+.modal.on{display:flex}
+.card{width:min(440px,100%);background:#000;border:1px solid #262626;padding:26px 26px 18px;max-height:90dvh;overflow-y:auto}
+.card h2{font-size:13px;font-weight:400;margin:0 0 14px;color:#fff}
+.sum{font-size:13px;color:#999;line-height:1.7;margin-bottom:20px}
+.sum b{color:#fff;font-weight:400}
+.field{display:block;margin-bottom:18px}
+.field>span{display:block;font-size:13px;color:#bbb;margin-bottom:6px}.field .opt{color:#5c5c5c;margin-left:6px}
+.field input,.field textarea{width:100%;background:transparent;border:0;border-bottom:1px solid #3a3a3a;color:#fff;font:15px "Helvetica Neue",Helvetica,Arial,sans-serif;padding:8px 2px;outline:none;border-radius:0;resize:none}
+.field input:focus,.field textarea:focus{border-bottom-color:#bbb}
+.field input::placeholder,.field textarea::placeholder{color:#555;font-size:13px}
+.reread{max-height:190px;overflow-y:auto;border-top:1px solid #1e1e1e;border-bottom:1px solid #1e1e1e;margin:0 0 20px;padding:2px 0;list-style:none}
+.reread li{padding:9px 0;border-bottom:1px solid #141414;font-size:14px;overflow-wrap:anywhere}
+.reread li:last-child{border-bottom:0}
+.reread small{display:block;color:#5c5c5c;font-size:12px;margin-top:2px}
+.wax{display:flex;gap:12px;flex-wrap:wrap}
+.wax label{position:relative;cursor:pointer}
+.wax input{position:absolute;opacity:0;width:1px;height:1px}
+.wax i{display:block;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 -3px 6px rgba(0,0,0,.45),inset 0 2px 3px rgba(255,255,255,.25)}
+.wax input:checked+i{outline:1px solid #fff;outline-offset:3px}
+.wax input:focus-visible+i{outline:1px solid #fff;outline-offset:3px}
+.actions{display:flex;justify-content:flex-end;gap:20px;margin-top:22px}
+.actions .go{color:#fff}
+.stamp{position:fixed;left:0;top:0;border-radius:50%;pointer-events:none;z-index:6;box-shadow:inset 0 -6px 12px rgba(0,0,0,.45),inset 0 3px 6px rgba(255,255,255,.25),0 2px 10px rgba(0,0,0,.6)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid #2a2a2a;border-radius:999px;color:#bbb;font:13px "Helvetica Neue",Helvetica,Arial,sans-serif;padding:6px 11px;cursor:pointer;min-height:32px}
+.tag[aria-pressed=true]{border-color:#bbb;color:#fff}
+.tag .dot{margin:0}
+.addTag{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.addTag input{flex:1 1 140px;background:transparent;border:0;border-bottom:1px solid #3a3a3a;color:#fff;font:15px "Helvetica Neue",Helvetica,Arial,sans-serif;padding:6px 2px;outline:none;border-radius:0}
+.addTag input::placeholder{color:#555;font-size:13px}
+.sw{display:flex;gap:7px}
+.sw button{width:20px;height:20px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:inset 0 -2px 4px rgba(0,0,0,.45)}
+.sw button[aria-pressed=true]{outline:1px solid #fff;outline-offset:2px}
+.legend{display:flex;gap:6px 18px;flex-wrap:wrap;justify-content:center;align-items:center;max-width:1000px;margin:0 0 1dvh}
+.legend button{background:none;border:0;color:#777;font:12px "Helvetica Neue",Helvetica,Arial,sans-serif;cursor:pointer;padding:8px 0}
+.legend button[aria-pressed=true]{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.legend button:hover{color:#fff}
+.colorRow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #1a1a1a;flex-wrap:wrap}
+.colorRow i{flex:none;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 -3px 6px rgba(0,0,0,.45),inset 0 2px 3px rgba(255,255,255,.25)}
+.colorRow input{flex:1;background:transparent;border:0;border-bottom:1px solid transparent;color:#fff;font:15px "Helvetica Neue",Helvetica,Arial,sans-serif;padding:6px 2px;outline:none;border-radius:0}
+.colorRow input:focus{border-bottom-color:#555}
+.colorRow input::placeholder{color:#555}
+.more{position:relative;display:flex;align-items:center;gap:6px}
+.dots{background:none;border:0;color:#999;font:18px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:1px;cursor:pointer;padding:8px 10px}
+.dots:hover,.dots[aria-expanded=true]{color:#fff}
+.menu{position:absolute;right:0;top:100%;background:#0a0a0a;border:1px solid #262626;display:none;flex-direction:column;min-width:130px;z-index:2;padding:4px 0}
+.menu.on{display:flex}
+.menu button{background:none;border:0;color:#ccc;text-align:left;font:13px "Helvetica Neue",Helvetica,Arial,sans-serif;padding:10px 14px;cursor:pointer}
+.menu button:hover{background:#151515;color:#fff}
+.hind{margin-top:14px;padding-top:12px;border-top:1px solid #1a1a1a}
+.hind .h{font-size:12px;color:#666;margin-bottom:4px}
+.hind .ht{color:#ddd;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.editForm .field{margin-bottom:16px}
+.bar3{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid #141414}
+.bar3 .l{justify-self:start}.bar3 .r{justify-self:end;display:flex;align-items:center}
+.bar3 .c{font-size:13px;color:#ddd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:50vw;text-align:center}
+.bar3 .go{color:#fff}
+[hidden]{display:none!important}
+@keyframes found{0%{filter:drop-shadow(0 0 0 rgba(255,220,230,0))}30%{filter:drop-shadow(0 0 14px rgba(255,220,230,.75))}100%{filter:drop-shadow(0 0 0 rgba(255,220,230,0))}}
+.pond.found svg{animation:found 1.8s ease-out 2}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="pad" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#1c3326"/><stop offset="1" stop-color="#0c1912"/></radialGradient><radialGradient id="pod" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#e6dc8a"/><stop offset="1" stop-color="#9c9440"/></radialGradient></defs></svg>
+<header>
+  <span>desire, i want to turn into you</span>
+  <nav><button id="tabLotus" aria-current="page">lotus</button><button id="tabLake">lake</button></nav>
+</header>
+
+<section class="view on" id="lotusView">
+  <form id="form" autocomplete="off">
+    <label class="sr" for="desire">type a desire</label>
+    <input id="desire" maxlength="280" placeholder="type a desire" enterkeyhint="send">
+  </form>
+  <div class="stage" id="stage">
+    <svg id="svg" viewBox="-170 -190 340 300" role="img" aria-label="A lotus that opens a petal for every desire">
+      <defs>
+        <linearGradient id="fadeRef" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <mask id="refMask"><rect x="-260" y="58" width="520" height="200" fill="url(#fadeRef)"/></mask>
+      </defs>
+      <line x1="-170" y1="58" x2="170" y2="58" stroke="#1d1d1d" stroke-width="1"/>
+      <g mask="url(#refMask)"><use href="#flower" transform="translate(0,116) scale(1,-1)"/></g>
+      <g id="flower"></g>
+    </svg>
+  </div>
+  <div class="foot">
+    <button class="link" id="count" type="button"></button>
+    <button class="link" id="seal" type="button">seal lotus</button>
+  </div>
+</section>
+
+<section class="view" id="lakeView">
+  <div class="lakeWrap"><svg viewBox="0 0 1000 620" aria-hidden="true" id="lakeSvg"></svg><div class="lakeIn" id="lake"></div></div>
+</section>
+
+<section class="sheet" id="list" aria-label="your desires">
+  <div class="top"><span>this lotus</span><button class="link" id="closeList" type="button">close</button></div>
+  <div class="body"><ul id="items"></ul></div>
+  <div class="bottom"><button class="link" id="release" type="button">release all</button></div>
+</section>
+
+<section class="sheet" id="detail" aria-label="sealed lotus">
+  <div class="top bar3"><div class="l"><button class="link" id="closeDetail" type="button">← lake</button><button class="link" id="editCancel" type="button" hidden>cancel</button></div><div class="c" id="detailTitle">sealed lotus</div><div class="r"><div class="more" id="moreWrap"><button class="dots" id="moreBtn" type="button" aria-label="more options" aria-haspopup="true" aria-expanded="false">⋯</button><div class="menu" id="moreMenu" role="menu"><button type="button" role="menuitem" id="mEdit">edit</button><button type="button" role="menuitem" id="mDelete">delete</button></div></div><button class="link go" id="editSave" type="button" hidden>save</button></div></div>
+  <div class="body"><div class="meta" id="meta"></div><ul id="sealedItems"></ul></div>
+  <div class="bottom" id="delRow"></div>
+</section>
+
+<section class="sheet" id="colors" aria-label="your themes">
+  <div class="top"><span>your themes</span><button class="link" id="closeColors" type="button">close</button></div>
+  <div class="body"><p class="meta">rename, recolor or remove a theme. changes carry through every lotus tagged with it.</p><div id="colorRows"></div></div>
+</section>
+<section class="modal" id="sealModal" role="dialog" aria-modal="true" aria-labelledby="sealTitle">
+  <form class="card" id="sealForm" autocomplete="off">
+    <h2 id="sealTitle">seal this lotus</h2>
+    <div class="sum" id="sealSum"></div>
+    <ul class="reread" id="sealList" aria-label="the desires in this lotus"></ul>
+    <label class="field"><span>name<span class="opt">optional</span></span><input id="sealName" maxlength="60"></label>
+    <div class="field"><span>themes<span class="opt">tag as many as you like</span></span>
+      <div class="tags" id="tagPick"></div>
+      <div class="addTag"><input id="newTag" maxlength="40" placeholder="new theme, or leave blank for just a color" aria-label="new theme"><div class="sw" id="newTagColor" role="group" aria-label="color for the new theme"></div><button class="link" type="button" id="addTag">add</button></div>
+    </div>
+    <label class="field"><span>a note<span class="opt">optional</span></span><textarea id="sealNote" rows="3" maxlength="500"></textarea></label>
+
+    <div class="actions"><button class="link" type="button" id="sealCancel">not yet</button><button class="link go" type="submit">seal</button></div>
+  </form>
+</section>
+<div class="scrim" id="scrim"></div>
+<div class="sr" id="live" aria-live="polite"></div>
+
+<script>
+{
+const KEY='desire-journal-v1',LAKE='desire-lake-v1';
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=id=>document.getElementById(id);
+
+// ---- kept only in this browser ----
+function load(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+let desires=load(KEY), lake=load(LAKE);
+// half-finished writing is kept too, so nothing is lost if the tab closes
+const DRAFT='desire-draft-v1';
+const getDraft=()=>{try{return JSON.parse(localStorage.getItem(DRAFT))||{}}catch(e){return{}}};
+const putDraft=patch=>{try{localStorage.setItem(DRAFT,JSON.stringify({...getDraft(),...patch}))}catch(e){}};
+// ask the browser to keep this page's storage instead of clearing it to free space
+let askedPersist=false;
+const keep=()=>{if(askedPersist)return;askedPersist=true;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}};
+
+// ---- the lotus: three rings, the outer ring opens first, like a real lotus ----
+const PITCH=24*Math.PI/180;
+const RINGS=[
+  {n:10,r0:9,L:118,W:30,closed:15,open:74,phase:0},
+  {n:8, r0:6,L:108,W:28,closed:9, open:47,phase:.5},
+  {n:5, r0:3,L:94, W:26,closed:4, open:24,phase:.25}
+];
+function makePetals(){
+  const list=[];
+  RINGS.forEach((R,ri)=>{
+    const order=[];const step=R.n%2?2:3;
+    for(let k=0,i=0;k<R.n;k++){order.push(i);i=(i+step)%R.n;while(order.includes(i)&&order.length<R.n)i=(i+1)%R.n}
+    order.forEach(i=>{const phi=(i+R.phase)/R.n*2*Math.PI+Math.PI/2;list.push({phi,R,theta:R.closed,target:R.closed})});
+  });
+  return list;
+}
+const petals=makePetals(),TOTAL=petals.length;
+
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=a=>{const l=Math.hypot(...a)||1;return[a[0]/l,a[1]/l,a[2]/l]};
+const LIGHT=norm([-.45,.85,.55]);
+const proj=p=>[p[0],-(p[1]*Math.cos(PITCH))+p[2]*Math.sin(PITCH)+40];
+const depth=p=>p[2]*Math.cos(PITCH)+p[1]*Math.sin(PITCH);
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+const hex=c=>'#'+c.map(v=>Math.max(0,Math.min(255,v)).toString(16).padStart(2,'0')).join('');
+const BASE=[248,236,228],TIP=[232,150,176],K=[0,0,0];
+const f1=v=>v.toFixed(1);
+
+function petalShape(P){
+  const {R,phi}=P,th=P.theta*Math.PI/180;
+  const B=[R.r0*Math.cos(phi),0,R.r0*Math.sin(phi)];
+  const d=[Math.sin(th)*Math.cos(phi),Math.cos(th),Math.sin(th)*Math.sin(phi)];
+  const w=[-Math.sin(phi),0,Math.cos(phi)];
+  const n=norm(cross(w,d));
+  const cup=.55-.25*(P.theta-R.closed)/(R.open-R.closed);
+  const pt=(s,t)=>{const W=R.W*(.28*(1-s)+.72*Math.pow(Math.sin(Math.PI*s),.8));
+    return[0,1,2].map(k=>B[k]+d[k]*s*R.L+w[k]*t*W+n[k]*(cup*t*t*W*.7-.06*R.L*s*s))};
+  const S=20,left=[],right=[];
+  for(let i=0;i<=S;i++){const s=i/S;left.push(proj(pt(s,-1)));right.push(proj(pt(s,1)))}
+  const o=left.concat(right.reverse()),mid=pt(.5,0);
+  const shade=(.62+.38*Math.abs(n[0]*LIGHT[0]+n[1]*LIGHT[1]+n[2]*LIGHT[2]))*(depth(mid)<0?.86:1);
+  return{d:'M'+o.map(p=>f1(p[0])+' '+f1(p[1])).join('L')+'Z',depth:depth(mid),
+    base:proj(pt(0,0)),tip:proj(pt(1,0)),vein:[proj(pt(.05,0)),proj(pt(.55,0)),proj(pt(.92,0))],shade};
+}
+// draws a whole lotus as SVG markup; prefix keeps each lotus's colours separate
+function lotusMarkup(list,prefix){
+  const shapes=list.map((P,i)=>({...petalShape(P),i}));shapes.push({pod:true,depth:-2});
+  shapes.sort((a,b)=>a.depth-b.depth);
+  let defs='',out='<path d="M-118 52 A118 22 0 1 1 -40 70 L 0 56 Z" fill="url(#pad)"/>';
+  for(const s of shapes){
+    if(s.pod){const c=proj([0,14,0]);out+=`<ellipse cx="${c[0]}" cy="${f1(c[1])}" rx="13" ry="${f1(13*Math.sin(PITCH)+3)}" fill="url(#pod)"/>`;
+      for(let k=0;k<7;k++){const a=k/7*Math.PI*2,rr=k?7:0,q=proj([rr*Math.cos(a),15,rr*Math.sin(a)]);out+=`<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="1.4" fill="#6f6a2a"/>`}
+      continue}
+    const id=prefix+s.i;
+    defs+=`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${f1(s.base[0])}" y1="${f1(s.base[1])}" x2="${f1(s.tip[0])}" y2="${f1(s.tip[1])}"><stop offset="0" stop-color="${hex(mix(K,BASE,s.shade))}"/><stop offset=".55" stop-color="${hex(mix(K,mix(BASE,TIP,.35),s.shade))}"/><stop offset="1" stop-color="${hex(mix(K,TIP,s.shade))}"/></linearGradient>`;
+    const v=s.vein;
+    out+=`<path d="${s.d}" fill="url(#${id})" stroke="rgba(110,50,70,.35)" stroke-width=".7"/><path d="M${f1(v[0][0])} ${f1(v[0][1])}Q${f1(v[1][0])} ${f1(v[1][1])} ${f1(v[2][0])} ${f1(v[2][1])}" fill="none" stroke="rgba(255,255,255,.25)" stroke-width=".6"/>`;
+  }
+  return `<defs>${defs}</defs>${out}`;
+}
+const draw=()=>{$('flower').innerHTML=lotusMarkup(petals,'pg')};
+
+let anim=null;
+function setOpen(count,instant){
+  petals.forEach((P,i)=>{P.target=i<count?P.R.open:P.R.closed;if(instant)P.theta=P.target});
+  if(instant||calm){petals.forEach(P=>P.theta=P.target);draw();return}
+  if(!anim){let last=performance.now();
+    const tick=now=>{const dt=Math.min(50,now-last);last=now;let moving=false;
+      petals.forEach(P=>{const diff=P.target-P.theta;if(Math.abs(diff)>.05){P.theta+=diff*(1-Math.exp(-dt/420));moving=true}else P.theta=P.target});
+      draw();anim=moving?requestAnimationFrame(tick):null};
+    anim=requestAnimationFrame(tick)}
+}
+
+// ---- writing a desire ----
+function updateFoot(){const n=desires.length;
+  $('count').textContent=n?(n===1?'1 desire':n+' desires'):'';
+  $('count').style.display=n?'':'none';$('seal').style.display=n?'':'none';
+  }
+
+{const d=getDraft();if(d.desire)$('desire').value=d.desire}
+$('desire').addEventListener('input',()=>putDraft({desire:$('desire').value}));
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const input=$('desire'),text=input.value.trim();if(!text)return;
+  desires.push({t:text,at:Date.now()});save(KEY,desires);putDraft({desire:''});keep();
+  const n=desires.length;input.value='';$('live').textContent='desire received';
+  const ir=input.getBoundingClientRect(),sr=$('svg').getBoundingClientRect();
+  const endX=sr.left+sr.width*.5,endY=sr.top+sr.height*(217/300);
+  const el=document.createElement('div');el.className='drop';el.textContent=text.length>60?text.slice(0,57)+'…':text;
+  document.body.appendChild(el);
+  const w=el.offsetWidth,h=el.offsetHeight,sx=ir.left+ir.width/2-w/2,sy=ir.top+ir.height/2-h/2;
+  if(calm){el.remove();setOpen(n);updateFoot();return}
+  el.animate([
+    {transform:`translate(${sx}px,${sy}px) scale(1)`,opacity:1,filter:'blur(0)'},
+    {transform:`translate(${sx}px,${sy+14}px) scale(.96)`,opacity:1,offset:.18},
+    {transform:`translate(${endX-w/2}px,${endY-h/2}px) scale(.12)`,opacity:0,filter:'blur(1.5px)'}
+  ],{duration:1500,easing:'cubic-bezier(.5,0,.75,.4)',fill:'forwards'}).onfinish=()=>{el.remove();setOpen(n);updateFoot()};
+});
+
+// ---- dates and themes ----
+const fmtDay=ts=>new Date(ts).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+const fmt=ts=>fmtDay(ts)+', '+new Date(ts).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+function span(a,b){const A=new Date(a),B=new Date(b);
+  if(A.toDateString()===B.toDateString())return fmtDay(a);
+  const sameYear=A.getFullYear()===B.getFullYear();
+  return A.toLocaleDateString(undefined,{month:'short',day:'numeric',...(sameYear?{}:{year:'numeric'})})+' – '+fmtDay(b)}
+// ---- themes: tags with colors, like notion or obsidian ----
+const PALETTE=[['rose','#b4485f'],['oxblood','#6e1f2a'],['plum','#5a2f55'],['lilac','#8f7bb3'],['ink','#1f2a44'],['sky','#5b86a6'],['moss','#4c5a33'],['sage','#8ea383'],['gold','#b08a3e'],['bone','#d9cfbd']];
+const TAGS='desire-tags-v1';
+let tags=load(TAGS);
+// carry over colour names from the earlier version, once
+try{const old=JSON.parse(localStorage.getItem('desire-wax-names-v1')||'null');
+  if(old&&!tags.length){const map={0:0,1:1,2:2,3:4,4:6,5:8,6:9};Object.entries(old).forEach(([i,n])=>tags.push({id:'t'+i+Date.now(),name:n,c:map[i]??0}));save(TAGS,tags)}}catch(e){}
+const tagById=id=>tags.find(t=>t.id===id);
+const tagLabel=t=>t.name||PALETTE[t.c][0];
+const colorOf=t=>PALETTE[t.c]?PALETTE[t.c][1]:PALETTE[0][1];
+function lotusTags(L){
+  if(Array.isArray(L.tags))return L.tags.map(tagById).filter(Boolean);
+  return [];
+}
+function lotusColors(L){const t=lotusTags(L);if(t.length)return t.map(colorOf);
+  return L.wax?[L.wax]:[]}
+const dots=cols=>cols.map(c=>`<span class="dot" style="background:${c}"></span>`).join('');
+function waxFill(cols){if(cols.length===1)return cols[0];
+  const st=cols.map((c,i)=>`${c} ${Math.round(i/cols.length*360)}deg ${Math.round((i+1)/cols.length*360)}deg`).join(',');
+  return `conic-gradient(from 30deg,${st})`}
+
+let picked=new Set(),newColor=0,colorTouched=false;
+function renderPicker(){
+  const box=$('tagPick');box.replaceChildren();
+  tags.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='tag';b.setAttribute('aria-pressed',String(picked.has(t.id)));
+    b.innerHTML=dots([colorOf(t)]);b.append(tagLabel(t));if(!t.name)b.style.color='#888';
+    b.addEventListener('click',()=>{picked.has(t.id)?picked.delete(t.id):picked.add(t.id);putDraft({tags:[...picked]});renderPicker()});box.appendChild(b)});
+  const sw=$('newTagColor');sw.replaceChildren();
+  PALETTE.forEach(([n,c],i)=>{const b=document.createElement('button');b.type='button';b.style.background=c;b.title=n;b.setAttribute('aria-label',n);b.setAttribute('aria-pressed',String(i===newColor));
+    b.addEventListener('click',()=>{newColor=i;colorTouched=true;renderPicker()});sw.appendChild(b)});
+}
+function addTag(){
+  const name=$('newTag').value.trim();
+  let t=tags.find(x=>x.name.toLowerCase()===name.toLowerCase()&&(name||x.c===newColor));
+  if(!t){t={id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,c:newColor};tags.push(t);save(TAGS,tags)}
+  picked.add(t.id);putDraft({tags:[...picked]});$('newTag').value='';colorTouched=false;
+  // suggest a fresh colour for the next one
+  const used=new Set(tags.map(x=>x.c));newColor=PALETTE.findIndex((_,i)=>!used.has(i));if(newColor<0)newColor=(t.c+1)%PALETTE.length;
+  renderPicker();$('newTag').focus();
+}
+$('addTag').addEventListener('click',addTag);
+$('sealName').addEventListener('input',()=>putDraft({name:$('sealName').value}));
+$('sealNote').addEventListener('input',()=>putDraft({note:$('sealNote').value}));
+$('newTag').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addTag()}});
+
+// ---- sealing a lotus ----
+function openSeal(){
+  if(!desires.length)return;
+  const m=$('sealSum');m.replaceChildren();
+  const row=(k,v)=>{const d=document.createElement('div');d.append(k+' ');const b=document.createElement('b');b.textContent=v;d.appendChild(b);m.appendChild(d)};
+  row('kept',span(desires[0].at,desires[desires.length-1].at));
+  row('desires',String(desires.length));
+  const ul=$('sealList');ul.replaceChildren();
+  desires.forEach(x=>{const li=document.createElement('li');li.textContent=x.t;const sm=document.createElement('small');sm.textContent=fmt(x.at);li.appendChild(sm);ul.appendChild(li)});
+  ul.scrollTop=0;
+  colorTouched=false;const dr=getDraft();$('sealName').value=dr.name||'';$('sealNote').value=dr.note||'';$('newTag').value='';picked=new Set((dr.tags||[]).filter(id=>tagById(id)));
+  const used=new Set(tags.map(x=>x.c));newColor=Math.max(0,PALETTE.findIndex((_,i)=>!used.has(i)));
+  renderPicker();
+  $('sealModal').classList.add('on');setTimeout(()=>$('sealName').focus(),30);
+}
+function closeSeal(){$('sealModal').classList.remove('on');$('seal').focus()}
+$('seal').addEventListener('click',openSeal);
+$('sealCancel').addEventListener('click',closeSeal);
+$('sealModal').addEventListener('click',e=>{if(e.target===$('sealModal'))closeSeal()});
+$('sealForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  if($('newTag').value.trim()||(colorTouched&&!tags.some(t=>picked.has(t.id)&&t.c===newColor)))addTag();
+  const tagIds=tags.filter(t=>picked.has(t.id)).map(t=>t.id);
+  const entry={from:desires[0].at,to:desires[desires.length-1].at,sealed:Date.now(),open:Math.min(desires.length,TOTAL),
+    name:$('sealName').value.trim(),note:$('sealNote').value.trim(),tags:tagIds,desires:desires.slice()};
+  lake.push(entry);save(LAKE,lake);
+  desires=[];save(KEY,desires);putDraft({name:'',note:'',tags:[]});
+  $('sealModal').classList.remove('on');$('live').textContent='lotus sealed and placed on the lake';
+  const st=$('stage'),sr=$('svg').getBoundingClientRect();
+  const finish=()=>{setOpen(0,true);updateFoot();st.style.opacity=1};
+  if(calm){finish();return}
+  // press the wax seal onto the lotus, swirled with its theme colours, then let it go
+  const size=Math.round(sr.width*.16),cx=sr.left+sr.width*.5,cy=sr.top+sr.height*(205/300);
+  const el=document.createElement('div');el.className='stamp';el.style.width=el.style.height=size+'px';{const cs=lotusColors(entry);el.style.background=waxFill(cs.length?cs:[PALETTE[0][1]])}
+  document.body.appendChild(el);
+  const at=s=>`translate(${cx-size/2}px,${cy-size/2}px) scale(${s})`;
+  el.animate([{transform:at(1.8),opacity:0},{transform:at(.92),opacity:1,offset:.55},{transform:at(1),opacity:1}],{duration:650,easing:'cubic-bezier(.3,.7,.4,1)',fill:'forwards'})
+    .onfinish=()=>{setTimeout(()=>{st.style.opacity=0;el.animate([{opacity:1},{opacity:0}],{duration:500,fill:'forwards'}).onfinish=()=>el.remove();setTimeout(finish,550)},500)};
+});
+
+// ---- looking back at this lotus ----
+function fillList(ul,list){ul.replaceChildren();
+  if(!list.length){const li=document.createElement('li');li.className='empty';li.textContent='nothing yet';ul.appendChild(li)}
+  [...list].reverse().forEach(x=>{const li=document.createElement('li'),t=document.createElement('div'),d=document.createElement('div');
+    t.className='t';t.textContent=x.t;d.className='d';d.textContent=fmt(x.at);li.append(t,d);ul.appendChild(li)})}
+$('count').addEventListener('click',()=>{fillList($('items'),desires);$('release').textContent='release all';$('release').dataset.sure='';panel('list',true);$('closeList').focus({preventScroll:true})});
+$('closeList').addEventListener('click',()=>panel('list',false));
+$('release').addEventListener('click',()=>{const b=$('release');
+  if(!b.dataset.sure){b.dataset.sure='1';b.textContent='release all without sealing? tap again';return}
+  desires=[];save(KEY,desires);panel('list',false);updateFoot();setOpen(0)});
+
+// ---- the lake: a body of water the sealed lotuses float on ----
+function seeded(i){let x=Math.sin(i*9301+49297)*233280;return x-Math.floor(x)}
+(function drawLake(){
+  const N=64,pts=[],shore=[];
+  for(let k=0;k<N;k++){const a=k/N*Math.PI*2;
+    const wob=1+.05*Math.sin(a*3+.7)+.035*Math.sin(a*5+2.1)+.02*Math.sin(a*9);
+    pts.push([500+425*wob*Math.cos(a),310+240*wob*Math.sin(a)]);shore.push([500+446*wob*Math.cos(a),310+258*wob*Math.sin(a)])}
+  const path=p=>{let d=`M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`;for(let k=0;k<p.length;k++){const a=p[k],b=p[(k+1)%p.length],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];d+=`Q${a[0].toFixed(1)} ${a[1].toFixed(1)} ${m[0].toFixed(1)} ${m[1].toFixed(1)}`}return d+'Z'};
+  let rip='';for(let k=0;k<7;k++){const x=150+seeded(k+3)*700,y=120+seeded(k+11)*380,w=40+seeded(k+5)*90;rip+=`<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${w.toFixed(0)}" ry="${(w*.12).toFixed(1)}" fill="none" stroke="rgba(170,210,230,.05)"/>`}
+  $('lakeSvg').innerHTML=`<defs><radialGradient id="lakeWater" cx=".45" cy=".4" r=".65"><stop offset="0" stop-color="#0e2430"/><stop offset=".7" stop-color="#081820"/><stop offset="1" stop-color="#040d12"/></radialGradient>
+  <radialGradient id="lakeShine" cx=".35" cy=".25" r=".35"><stop offset="0" stop-color="rgba(190,220,235,.07)"/><stop offset="1" stop-color="rgba(190,220,235,0)"/></radialGradient></defs>
+  <path d="${path(shore)}" fill="#0b120d"/><path d="${path(pts)}" fill="url(#lakeWater)" stroke="#16303b" stroke-width="1.5"/>
+  <path d="${path(pts)}" fill="url(#lakeShine)"/>${rip}`;
+})();
+function layout(n,keys){
+  // place lotuses inside the water, nudging them apart so none overlap
+  const P=keys.map((k,i)=>{const a=seeded(k*1.37+1)*Math.PI*2,r=Math.sqrt(seeded(k*2.11+7))*.78;return{x:Math.cos(a)*r,y:Math.sin(a)*r}});
+  const minD=Math.min(.55,1.6/Math.sqrt(Math.max(n,1)));
+  for(let it=0;it<120;it++){for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const dx=(P[j].x-P[i].x)*1.6,dy=P[j].y-P[i].y,d=Math.hypot(dx,dy)||1e-3;
+      if(d<minD){const push=(minD-d)/2/d;P[i].x-=dx/1.6*push;P[i].y-=dy*push;P[j].x+=dx/1.6*push;P[j].y+=dy*push}}
+    for(const p of P){const r=Math.hypot(p.x,p.y);if(r>.8){p.x*=.8/r;p.y*=.8/r}}}
+  return P.map(p=>({left:50+p.x*44,top:50+p.y*40}));
+}
+let filter=null;
+function renderLegend(){
+  // filtering by theme can come back later; for now it's one lake
+  return;
+  const lg=$('legend');lg.replaceChildren();if(!lake.length)return;
+  const used=tags.filter(t=>lake.some(L=>(L.tags||[]).includes(t.id)));
+  if(filter&&!used.some(t=>t.id===filter))filter=null;
+  const mk=(label,id,col)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',String(filter===id));
+    if(col)b.innerHTML=dots([col]);b.append(label);b.addEventListener('click',()=>{filter=(filter===id||id===null)?null:id;renderLake()});lg.appendChild(b)};
+  mk('all',null);used.forEach(t=>mk(tagLabel(t),t.id,colorOf(t)));
+  const ed=document.createElement('button');ed.type='button';ed.textContent='edit themes';ed.style.color='#555';ed.addEventListener('click',openColors);lg.appendChild(ed);
+}
+function renderLake(){
+  renderLegend();
+  const box=$('lake');box.replaceChildren();
+  if(!lake.length){const p=document.createElement('p');p.className='lakeEmpty';p.textContent='no sealed lotuses yet';box.appendChild(p);return}
+  const n=lake.length,pos=layout(n,lake.map(L=>L.sealed%100000));
+  const w=Math.max(9,Math.min(19,19*Math.sqrt(5/n)));
+  lake.forEach((L,i)=>{
+    const b=document.createElement('button');b.className='pond';b.type='button';
+    b.style.left=pos[i].left+'%';b.style.top=pos[i].top+'%';b.style.width=w+'%';
+    if(filter&&!(L.tags||[]).includes(filter))b.classList.add('dim');
+    const ps=makePetals();ps.forEach((P,k)=>{P.theta=k<L.open?P.R.open:P.R.closed});
+    b.innerHTML=`<svg viewBox="-150 -180 300 260" aria-hidden="true">${lotusMarkup(ps,'lk'+i+'_')}</svg>`;
+    if(n<=14){const cap=document.createElement('div');cap.className='cap';cap.innerHTML=dots(lotusColors(L));cap.append(L.name||span(L.from,L.to));b.appendChild(cap)}
+    b.setAttribute('aria-label','sealed lotus'+(L.name?', '+L.name:'')+', '+span(L.from,L.to)+', '+L.desires.length+' desires');
+    b.addEventListener('click',()=>openDetail(L));box.appendChild(b);
+  });
+}
+let current=null;
+// panels slide in beside the page instead of covering it
+function panel(id,on){
+  $(id).classList.toggle('on',on);
+  const any=['list','detail','colors'].some(x=>$(x).classList.contains('on'));
+  document.body.classList.toggle('panel',any);$('scrim').classList.toggle('on',any);
+  if(!any)$('lake').querySelectorAll('.pond.active').forEach(p=>p.classList.remove('active'));
+}
+$('scrim').addEventListener('click',()=>{if($('detail').classList.contains('on')){if(!$('editCancel').hidden)$('editCancel').click();$('closeDetail').click()}else{['list','colors'].forEach(x=>panel(x,false))}});
+function viewMode(on){$('closeDetail').hidden=!on;$('moreWrap').hidden=!on;$('editCancel').hidden=on;$('editSave').hidden=on}
+function openDetail(L){
+  current=L;closeMenu();viewMode(true);$('detailTitle').textContent=L.name||span(L.from,L.to);
+  const m=$('meta');m.replaceChildren();
+  const row=(k,v)=>{const d=document.createElement('div');d.append(k+' ');const b=document.createElement('b');b.textContent=v;d.appendChild(b);m.appendChild(d);return d};
+  if(L.name)row('name',L.name);
+  row('kept',span(L.from,L.to));
+  row('desires',String(L.desires.length));
+  const lt=lotusTags(L);
+  if(lt.length){const d=document.createElement('div');d.append('themes ');lt.forEach((t,i)=>{const s=document.createElement('b');s.innerHTML=dots([colorOf(t)]);s.append(tagLabel(t)+(i<lt.length-1?'   ':''));d.appendChild(s)});m.appendChild(d)}
+  else if(L.themes)row('themes',L.themes);
+  row('sealed',fmtDay(L.sealed));
+  if(L.note){const n=document.createElement('div');n.style.cssText='margin-top:12px;color:#ddd;white-space:pre-wrap;overflow-wrap:anywhere';n.textContent=L.note;m.appendChild(n)}
+  (L.hindsight||[]).forEach(h=>{const box=document.createElement('div');box.className='hind';const t=document.createElement('div');t.className='h';t.textContent='in hindsight · '+fmt(h.at);
+    const x=document.createElement('div');x.className='ht';x.textContent=h.t;box.append(t,x);m.appendChild(box)});
+  $('sealedItems').style.display='';fillList($('sealedItems'),L.desires);
+  $('delRow').replaceChildren();
+  panel('detail',true);$('closeDetail').focus({preventScroll:true});
+  $('lake').querySelectorAll('.pond').forEach((p,k)=>p.classList.toggle('active',lake[k]===L));
+}
+// ---- the ⋯ menu ----
+function closeMenu(){$('moreMenu').classList.remove('on');$('moreBtn').setAttribute('aria-expanded','false')}
+$('moreBtn').addEventListener('click',e=>{e.stopPropagation();const on=!$('moreMenu').classList.contains('on');$('moreMenu').classList.toggle('on',on);$('moreBtn').setAttribute('aria-expanded',String(on));if(on)$('mEdit').focus()});
+document.addEventListener('click',e=>{if(!e.target.closest('.more'))closeMenu()});
+$('mDelete').addEventListener('click',()=>{closeMenu();askDelete(current)});
+$('mEdit').addEventListener('click',()=>{closeMenu();editLotus(current)});
+function askDelete(L){
+  const row=$('delRow');row.replaceChildren();
+  const btn=(t,fn,strong)=>{const b=document.createElement('button');b.type='button';b.className='link';b.textContent=t;if(strong)b.style.color='#fff';b.addEventListener('click',fn);row.appendChild(b);return b};
+  const p=document.createElement('div');p.style.cssText='font-size:13px;color:#aaa;margin-bottom:4px';p.textContent='delete this lotus and its desires for good?';row.appendChild(p);
+  btn('keep it',()=>row.replaceChildren());row.append('   ');
+  btn('delete forever',()=>{const k=lake.indexOf(L);if(k>=0){lake.splice(k,1);save(LAKE,lake)}panel('detail',false);$('live').textContent='lotus deleted';renderLake()},true).focus();
+}
+// ---- editing a sealed lotus, and adding notes in hindsight ----
+function editLotus(L){
+  const m=$('meta');m.replaceChildren();$('delRow').replaceChildren();$('sealedItems').style.display='none';
+  const form=document.createElement('form');form.className='editForm';form.autocomplete='off';
+  form.innerHTML=`<div class="sum">kept <b></b></div>
+    <label class="field"><span>name<span class="opt">optional</span></span><input name="name" maxlength="60"></label>
+    <div class="field"><span>themes</span><div class="tags"></div></div>
+    <label class="field"><span>note<span class="opt">from when you sealed it</span></span><textarea name="note" rows="3" maxlength="500"></textarea></label>
+    <label class="field"><span>a note in hindsight<span class="opt">dated today</span></span><textarea name="hind" rows="3" maxlength="800"></textarea></label>`;
+  form.querySelector('.sum b').textContent=span(L.from,L.to);
+  form.name.value=L.name||'';form.note.value=L.note||'';
+  const sel=new Set(L.tags||[]),box=form.querySelector('.tags');
+  const paint=()=>{box.replaceChildren();if(!tags.length){const p=document.createElement('span');p.style.color='#666';p.style.fontSize='13px';p.textContent='no themes yet';box.appendChild(p)}
+    tags.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='tag';b.setAttribute('aria-pressed',String(sel.has(t.id)));b.innerHTML=dots([colorOf(t)]);b.append(tagLabel(t));
+      b.addEventListener('click',()=>{sel.has(t.id)?sel.delete(t.id):sel.add(t.id);paint()});box.appendChild(b)})};
+  paint();
+  viewMode(false);$('detailTitle').textContent='editing';
+  $('editCancel').onclick=()=>openDetail(L);
+  $('editSave').onclick=()=>form.requestSubmit();
+  $('detail').querySelector('.body').scrollTop=0;
+  form.addEventListener('submit',e=>{e.preventDefault();
+    L.name=form.name.value.trim();L.note=form.note.value.trim();L.tags=tags.filter(t=>sel.has(t.id)).map(t=>t.id);
+    const h=form.hind.value.trim();if(h){(L.hindsight=L.hindsight||[]).push({t:h,at:Date.now()})}
+    save(LAKE,lake);renderLake();openDetail(L);$('live').textContent='lotus updated'});
+  m.appendChild(form);form.name.focus();
+}
+$('closeDetail').addEventListener('click',()=>{panel('detail',false);
+  const k=lake.indexOf(current),el=$('lake').querySelectorAll('.pond')[k];
+  if(el&&!calm){el.classList.remove('found');void el.offsetWidth;el.classList.add('found');el.focus({preventScroll:true})}});
+
+// ---- editing themes ----
+function openColors(){
+  const box=$('colorRows');box.replaceChildren();
+  if(!tags.length){const p=document.createElement('p');p.className='meta';p.textContent='no themes yet. add them when you seal a lotus.';box.appendChild(p)}
+  tags.forEach(t=>{const row=document.createElement('div');row.className='colorRow';
+    const dot=document.createElement('i');dot.style.background=colorOf(t);
+    const inp=document.createElement('input');inp.maxLength=40;inp.placeholder=PALETTE[t.c][0]+' (just a color)';inp.value=t.name;inp.setAttribute('aria-label','theme name');
+    inp.addEventListener('input',()=>{t.name=inp.value.trim();save(TAGS,tags)});
+    const sw=document.createElement('div');sw.className='sw';
+    PALETTE.forEach(([n,c],i)=>{const b=document.createElement('button');b.type='button';b.style.background=c;b.title=n;b.setAttribute('aria-label',n);b.setAttribute('aria-pressed',String(i===t.c));
+      b.addEventListener('click',()=>{t.c=i;save(TAGS,tags);dot.style.background=c;sw.querySelectorAll('button').forEach((x,j)=>x.setAttribute('aria-pressed',String(j===i)));inp.placeholder=n+' (just a color)'});sw.appendChild(b)});
+    const del=document.createElement('button');del.type='button';del.className='link';del.textContent='remove';
+    del.addEventListener('click',()=>{tags=tags.filter(x=>x!==t);save(TAGS,tags);lake.forEach(L=>{if(L.tags)L.tags=L.tags.filter(id=>id!==t.id)});save(LAKE,lake);openColors()});
+    row.append(dot,inp,sw,del);box.appendChild(row)});
+  panel('colors',true);$('closeColors').focus();
+}
+$('closeColors').addEventListener('click',()=>{panel('colors',false);renderLake()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('sealModal').classList.contains('on')){closeSeal();return}if($('colors').classList.contains('on')){$('closeColors').click();return}if($('detail').classList.contains('on')){if(!$('editCancel').hidden){$('editCancel').click()}else{$('closeDetail').click()}return}panel('list',false)});
+addEventListener('resize',()=>{if($('lakeView').classList.contains('on'))renderLake()});
+
+// ---- tabs ----
+function show(which){
+  const lotus=which==='lotus';
+  $('lotusView').classList.toggle('on',lotus);$('lakeView').classList.toggle('on',!lotus);
+  $('tabLotus').toggleAttribute('aria-current',lotus);$('tabLake').toggleAttribute('aria-current',!lotus);
+  if(lotus){$('tabLotus').setAttribute('aria-current','page')}else{$('tabLake').setAttribute('aria-current','page');renderLake()}
+}
+$('tabLotus').addEventListener('click',()=>show('lotus'));
+$('tabLake').addEventListener('click',()=>show('lake'));
+
+setOpen(Math.min(desires.length,TOTAL),true);updateFoot();
+}
+</script>
+</body>
+</html>
