@@ -520,7 +520,7 @@ async function saveOne(L){
       folderUI();
     }
     await syncLotus(L);
-    if(dir)savedNote('saved to '+dir.name+'/lotuses/'+lotusFile(L)+'.md');
+    if(dir)savedNote('saved to '+dir.name+'/'+SEALED+'/'+lotusFile(L)+'.md');
   }catch(e){
     if(e&&e.name==='AbortError')return;
     downloadLotus(L);   // folder access blocked here: fall back to a download
@@ -531,7 +531,7 @@ function askDelete(L){
   const btn=(t,fn,strong)=>{const b=document.createElement('button');b.type='button';b.className='link';b.textContent=t;if(strong)b.style.color='#fff';b.addEventListener('click',fn);row.appendChild(b);return b};
   const p=document.createElement('div');p.style.cssText='font-size:13px;color:#aaa;margin-bottom:4px';p.textContent='delete this lotus and its desires for good?';row.appendChild(p);
   btn('keep it',()=>row.replaceChildren());row.append('   ');
-  btn('delete forever',()=>{const k=lake.indexOf(L);if(k>=0){lake.splice(k,1);save(LAKE,lake);if(dir){removeFile('lotuses',lotusFile(L));new Set(L.desires.map(x=>dayKey(x.at))).forEach(syncDay)}}panel('detail',false);$('live').textContent='lotus deleted';renderLake()},true).focus();
+  btn('delete forever',()=>{const k=lake.indexOf(L);if(k>=0){lake.splice(k,1);save(LAKE,lake);if(dir){removeFile(SEALED,lotusFile(L));new Set(L.desires.map(x=>dayKey(x.at))).forEach(syncDay)}}panel('detail',false);$('live').textContent='lotus deleted';renderLake()},true).focus();
 }
 // ---- editing a sealed lotus, and adding notes in hindsight ----
 function editLotus(L){
@@ -584,7 +584,8 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('sealMod
 addEventListener('resize',()=>{if($('lakeView').classList.contains('on'))renderLake()});
 
 // ---- your own folder of markdown files (chrome / edge on a computer) ----
-// one file per day in desires/, one file per sealed lotus in lotuses/. obsidian-friendly.
+// one file per day in 'daily desires', one file per sealed lotus in 'sealed lotuses'. obsidian-friendly.
+const DAILY='daily desires',SEALED='sealed lotuses';
 const FS=('showDirectoryPicker' in window);
 let dir=null;
 function idb(){return new Promise((res,rej)=>{const q=indexedDB.open('desire-folder',1);q.onupgradeneeded=()=>q.result.createObjectStore('h');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
@@ -617,11 +618,11 @@ function lotusText(L){
   t+='## desires\n\n'+L.desires.map(x=>`- ${fmt(x.at)} · ${x.t.replace(/\n/g,' ')} · [[${dayKey(x.at)}]]`).join('\n')+'\n';
   return t;
 }
-async function syncDay(key){if(!dir)return;try{const t=dayText(key);if(t)await writeFile('desires',key,t);else await removeFile('desires',key)}catch(e){folderLost()}}
-async function syncLotus(L,oldName){if(!dir)return;try{if(oldName&&oldName!==lotusFile(L))await removeFile('lotuses',oldName);await writeFile('lotuses',lotusFile(L),lotusText(L));
+async function syncDay(key){if(!dir)return;try{const t=dayText(key);if(t)await writeFile(DAILY,key,t);else await removeFile(DAILY,key)}catch(e){folderLost()}}
+async function syncLotus(L,oldName){if(!dir)return;try{if(oldName&&oldName!==lotusFile(L))await removeFile(SEALED,oldName);await writeFile(SEALED,lotusFile(L),lotusText(L));
   for(const k of new Set(L.desires.map(x=>dayKey(x.at))))await syncDay(k)}catch(e){folderLost()}}
 async function syncAll(){if(!dir)return;const days=new Set();desires.forEach(x=>days.add(dayKey(x.at)));lake.forEach(L=>L.desires.forEach(x=>days.add(dayKey(x.at))));
-  for(const k of days)await syncDay(k);for(const L of lake)try{await writeFile('lotuses',lotusFile(L),lotusText(L))}catch(e){folderLost();return}}
+  for(const k of days)await syncDay(k);for(const L of lake)try{await writeFile(SEALED,lotusFile(L),lotusText(L))}catch(e){folderLost();return}}
 function folderUI(){
   const b=$('folder');if(!FS){b.style.display='none';return}
   b.style.display='';b.textContent=dir?`saving to ${dir.name}`:(pendingDir?'reconnect folder':'save to a folder');
