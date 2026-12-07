@@ -169,7 +169,7 @@ button:focus-visible{outline:1px solid #fff;outline-offset:4px}#desire:focus-vis
 </section>
 
 <section class="sheet" id="detail" aria-label="sealed lotus">
-  <div class="top bar3"><div class="l"><button class="link" id="closeDetail" type="button">← lake</button><button class="link" id="editCancel" type="button" hidden>cancel</button></div><div class="c" id="detailTitle">sealed lotus</div><div class="r"><div class="more" id="moreWrap"><button class="dots" id="moreBtn" type="button" aria-label="more options" aria-haspopup="true" aria-expanded="false">⋯</button><div class="menu" id="moreMenu" role="menu"><button type="button" role="menuitem" id="mEdit">edit</button><button type="button" role="menuitem" id="mDelete">delete</button></div></div><button class="link go" id="editSave" type="button" hidden>save</button></div></div>
+  <div class="top bar3"><div class="l"><button class="link" id="closeDetail" type="button">← lake</button><button class="link" id="editCancel" type="button" hidden>cancel</button></div><div class="c" id="detailTitle">sealed lotus</div><div class="r"><div class="more" id="moreWrap"><button class="dots" id="moreBtn" type="button" aria-label="more options" aria-haspopup="true" aria-expanded="false">⋯</button><div class="menu" id="moreMenu" role="menu"><button type="button" role="menuitem" id="mEdit">edit</button><button type="button" role="menuitem" id="mSave">save to folder</button><button type="button" role="menuitem" id="mDelete">delete</button></div></div><button class="link go" id="editSave" type="button" hidden>save</button></div></div>
   <div class="body"><div class="meta" id="meta"></div><ul id="sealedItems"></ul></div>
   <div class="bottom" id="delRow"></div>
 </section>
@@ -503,6 +503,29 @@ $('moreBtn').addEventListener('click',e=>{e.stopPropagation();const on=!$('moreM
 document.addEventListener('click',e=>{if(!e.target.closest('.more'))closeMenu()});
 $('mDelete').addEventListener('click',()=>{closeMenu();askDelete(current)});
 $('mEdit').addEventListener('click',()=>{closeMenu();editLotus(current)});
+$('mSave').addEventListener('click',()=>{closeMenu();saveOne(current)});
+function savedNote(msg){const row=$('delRow');row.replaceChildren();const p=document.createElement('div');p.style.cssText='font-size:13px;color:#aaa';p.textContent=msg;row.appendChild(p);$('live').textContent=msg}
+// download a single lotus as a markdown file (for browsers that can't write to a folder)
+function downloadLotus(L){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lotusText(L)],{type:'text/markdown'}));
+  a.download=lotusFile(L)+'.md';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+  savedNote('downloaded '+lotusFile(L)+'.md');
+}
+async function saveOne(L){
+  if(!FS){downloadLotus(L);return}
+  try{
+    if(!dir){
+      if(pendingDir&&(await pendingDir.requestPermission({mode:'readwrite'}))==='granted'){dir=pendingDir;pendingDir=null}
+      else{dir=await window.showDirectoryPicker({id:'desire',mode:'readwrite'});await idbSet(dir)}
+      folderUI();
+    }
+    await syncLotus(L);
+    if(dir)savedNote('saved to '+dir.name+'/lotuses/'+lotusFile(L)+'.md');
+  }catch(e){
+    if(e&&e.name==='AbortError')return;
+    downloadLotus(L);   // folder access blocked here: fall back to a download
+  }
+}
 function askDelete(L){
   const row=$('delRow');row.replaceChildren();
   const btn=(t,fn,strong)=>{const b=document.createElement('button');b.type='button';b.className='link';b.textContent=t;if(strong)b.style.color='#fff';b.addEventListener('click',fn);row.appendChild(b);return b};
