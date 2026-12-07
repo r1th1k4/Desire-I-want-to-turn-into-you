@@ -125,6 +125,18 @@ button:focus-visible{outline:1px solid #fff;outline-offset:4px}#desire:focus-vis
 [hidden]{display:none!important}
 @keyframes found{0%{filter:drop-shadow(0 0 0 rgba(255,220,230,0))}30%{filter:drop-shadow(0 0 14px rgba(255,220,230,.75))}100%{filter:drop-shadow(0 0 0 rgba(255,220,230,0))}}
 .pond.found svg{animation:found 1.8s ease-out 2}
+#logView{justify-content:flex-start;align-items:stretch;overflow-y:auto;padding:2dvh 20px 40px}
+.log{max-width:640px;width:100%;margin:0 auto}
+.log h3{font-size:12px;font-weight:400;color:#666;margin:26px 0 4px;position:sticky;top:0;background:#000;padding:6px 0}
+.log h3:first-child{margin-top:4px}
+.log .row{display:grid;grid-template-columns:70px minmax(0,1fr);gap:4px 14px;padding:11px 0;border-bottom:1px solid #141414;align-items:baseline}
+.log .tm{font-size:12px;color:#666;white-space:nowrap}
+.log .tx{font-size:16px;overflow-wrap:anywhere}
+.log .in{grid-column:2;font-size:12px;color:#666}
+.log .in button{background:none;border:0;padding:0;color:#999;font:12px "Helvetica Neue",Helvetica,Arial,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.log .in button:hover{color:#fff}
+.log .count{font-size:12px;color:#666;margin:0 0 6px}
+.log .empty{color:#666;font-size:13px;text-align:center;margin-top:25dvh}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
@@ -132,7 +144,7 @@ button:focus-visible{outline:1px solid #fff;outline-offset:4px}#desire:focus-vis
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="pad" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#1c3326"/><stop offset="1" stop-color="#0c1912"/></radialGradient><radialGradient id="pod" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#e6dc8a"/><stop offset="1" stop-color="#9c9440"/></radialGradient></defs></svg>
 <header>
   <span>desire, i want to turn into you</span>
-  <nav><button id="tabLotus" aria-current="page">lotus</button><button id="tabLake">lake</button></nav>
+  <nav><button id="tabLotus" aria-current="page">lotus</button><button id="tabLake">lake</button><button id="tabLog">log</button></nav>
 </header>
 
 <section class="view on" id="lotusView">
@@ -160,6 +172,10 @@ button:focus-visible{outline:1px solid #fff;outline-offset:4px}#desire:focus-vis
 
 <section class="view" id="lakeView">
   <div class="lakeWrap"><svg viewBox="0 0 1000 620" aria-hidden="true" id="lakeSvg"></svg><div class="lakeIn" id="lake"></div></div>
+</section>
+
+<section class="view" id="logView">
+  <div class="log" id="log"></div>
 </section>
 
 <section class="sheet" id="list" aria-label="your desires">
@@ -644,13 +660,34 @@ $('folder').addEventListener('click',()=>{if(dir){$('live').textContent='already
 
 // ---- tabs ----
 function show(which){
-  const lotus=which==='lotus';
-  $('lotusView').classList.toggle('on',lotus);$('lakeView').classList.toggle('on',!lotus);
-  $('tabLotus').toggleAttribute('aria-current',lotus);$('tabLake').toggleAttribute('aria-current',!lotus);
-  if(lotus){$('tabLotus').setAttribute('aria-current','page')}else{$('tabLake').setAttribute('aria-current','page');renderLake()}
+  [['lotus','lotusView','tabLotus'],['lake','lakeView','tabLake'],['log','logView','tabLog']].forEach(([k,v,t])=>{
+    $(v).classList.toggle('on',k===which);if(k===which)$(t).setAttribute('aria-current','page');else $(t).removeAttribute('aria-current')});
+  if(which==='lake')renderLake();if(which==='log')renderLog();
+}
+// ---- the log: every desire, whatever lotus it lives in, newest first ----
+function renderLog(){
+  const box=$('log');box.replaceChildren();
+  const rows=desires.map(x=>({...x,L:null})).concat(...lake.map(L=>L.desires.map(x=>({...x,L}))));
+  if(!rows.length){const p=document.createElement('p');p.className='empty';p.textContent='no desires yet';box.appendChild(p);return}
+  rows.sort((a,b)=>b.at-a.at);
+  const c=document.createElement('p');c.className='count';c.textContent=rows.length===1?'1 desire':rows.length+' desires';box.appendChild(c);
+  let day='';
+  rows.forEach(x=>{
+    const k=dayKey(x.at);if(k!==day){day=k;const h=document.createElement('h3');h.textContent=fmtDay(x.at);box.appendChild(h)}
+    const row=document.createElement('div');row.className='row';
+    const tm=document.createElement('div');tm.className='tm';tm.textContent=timeOf(x.at);
+    const tx=document.createElement('div');tx.className='tx';tx.textContent=x.t;
+    const inn=document.createElement('div');inn.className='in';
+    if(x.L){inn.append('sealed in ');const b=document.createElement('button');b.type='button';b.textContent=x.L.name||span(x.L.from,x.L.to);
+      const cs=lotusColors(x.L);if(cs.length)b.insertAdjacentHTML('afterbegin',dots(cs));
+      b.addEventListener('click',()=>{show('lake');openDetail(x.L)});inn.appendChild(b)}
+    else{inn.append('in your open lotus')}
+    row.append(tm,tx,inn);box.appendChild(row);
+  });
 }
 $('tabLotus').addEventListener('click',()=>show('lotus'));
 $('tabLake').addEventListener('click',()=>show('lake'));
+$('tabLog').addEventListener('click',()=>show('log'));
 
 setOpen(Math.min(desires.length,TOTAL),true);updateFoot();
 }

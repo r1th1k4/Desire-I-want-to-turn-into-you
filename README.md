@@ -2,6 +2,8 @@
 
 A private desire journal. Type a desire and it drops into the lotus; each one opens a petal, from a closed bud to full bloom at 23. Seal a lotus to keep that period of desires, and it floats on the lake with its name, theme tags, note and any notes added in hindsight.
 
+Three tabs: **lotus** (write), **lake** (sealed lotuses) and **log** (every desire, newest first, grouped by day, each linked to the lotus it's sealed in).
+
 Everything lives in one file: `index.html`. Open it in a browser to run it.
 
 ## Privacy
