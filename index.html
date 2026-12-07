@@ -638,7 +638,7 @@ async function connectFolder(){
 }
 (async()=>{if(!FS)return folderUI();const h=await idbGet();
   if(h){try{if((await h.queryPermission({mode:'readwrite'}))==='granted')dir=h;else pendingDir=h}catch(e){}}
-  folderUI()})();
+  folderUI();if(dir)syncAll()})();
 
 $('folder').addEventListener('click',()=>{if(dir){$('live').textContent='already saving to '+dir.name;return}connectFolder()});
 
